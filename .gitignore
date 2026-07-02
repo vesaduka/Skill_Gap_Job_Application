@@ -13,7 +13,3 @@ build/
 frontend/dist/
 frontend/node_modules/
 *.log
-
-*.md
-*.docx
-*.pdf
