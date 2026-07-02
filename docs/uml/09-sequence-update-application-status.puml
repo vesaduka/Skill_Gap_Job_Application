@@ -1,0 +1,19 @@
+@startuml
+actor Recruiter
+participant "React UI" as UI
+participant "ApplicationRoutes" as Routes
+database "applications/job_listings" as DB
+database "application_status_history" as History
+
+Recruiter -> UI : Change status
+UI -> Routes : PATCH /api/applications/{id}/status
+Routes -> DB : Load application and job
+Routes -> Routes : verify recruiter owns job
+alt unauthorized
+  Routes --> UI : HTTP 403/404
+else authorized
+  Routes -> DB : UPDATE application.status
+  Routes -> History : INSERT old_status, new_status
+  Routes --> UI : HTTP 200
+end
+@enduml

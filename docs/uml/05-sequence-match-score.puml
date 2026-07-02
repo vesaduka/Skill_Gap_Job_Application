@@ -1,0 +1,26 @@
+@startuml
+actor Candidate
+participant "React UI" as UI
+participant "JobRoutes" as Routes
+participant "MatchingService" as Matching
+database "match_cache" as Cache
+database "resumes/job_listings" as DB
+participant "NumPy/SciPy" as Math
+
+Candidate -> UI : Click View match
+UI -> Routes : GET /api/jobs/{job_id}/match-score
+Routes -> Matching : get_match_score_and_gaps(resume_id, job_id)
+Matching -> Cache : SELECT resume_id + job_id
+alt cache hit
+  Cache --> Matching : match_score, skill_gap_json
+else cache miss
+  Matching -> DB : Load resume and job vectors/skills
+  Matching -> Math : cosine similarity
+  Math --> Matching : semantic_score
+  Matching -> Matching : calculate skill gaps\nweighted match score
+  Matching -> Cache : INSERT match score and gaps
+end
+Matching --> Routes : match_score, skill_match_score, skill_gaps
+Routes --> UI : HTTP 200
+UI --> Candidate : Display score and gaps
+@enduml

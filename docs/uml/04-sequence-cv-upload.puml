@@ -1,0 +1,21 @@
+@startuml
+actor Candidate
+participant "React UI" as UI
+participant "ResumeRoutes" as Routes
+participant "AiEngineService" as AI
+database "MySQL" as DB
+
+Candidate -> UI : Select PDF CV
+UI -> Routes : POST /api/resumes/upload
+Routes -> Routes : require_candidate()\nvalidate PDF
+Routes -> DB : Check active resume
+alt active CV exists
+  Routes --> UI : HTTP 409
+else no active CV
+  Routes -> AI : extract_text(file)
+  Routes -> AI : extract_skills(text)
+  Routes -> AI : generate_semantic_vector(text)
+  Routes -> DB : INSERT resume\nUPDATE default_resume_id
+  Routes --> UI : HTTP 201\nresume_id, parsed_skills
+end
+@enduml

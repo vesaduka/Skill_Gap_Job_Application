@@ -1,0 +1,24 @@
+@startuml
+actor Recruiter
+participant "React UI" as UI
+participant "JobRoutes" as Routes
+participant "MatchingService" as Matching
+database "job/applications/resumes" as DB
+database "match_cache" as Cache
+participant "NumPy/SciPy" as Math
+
+Recruiter -> UI : Open applicants
+UI -> Routes : GET /api/jobs/{job_id}/applicants
+Routes -> Routes : require_recruiter()\nverify ownership
+Routes -> Matching : get_ranked_applicants(job_id)
+Matching -> DB : Load job and applicant resumes
+Matching -> Cache : Load existing cache rows
+alt applicants exist
+  Matching -> Math : batch cosine similarity
+  Matching -> Matching : calculate scores and gaps
+  Matching -> Cache : INSERT/UPDATE cache rows
+end
+Matching -> Matching : Sort by match_score DESC
+Matching --> Routes : ranked applicants
+Routes --> UI : HTTP 200
+@enduml

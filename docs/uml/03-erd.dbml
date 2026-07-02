@@ -1,0 +1,139 @@
+Project skillgap_jobs {
+  database_type: "MySQL"
+}
+
+Enum role_enum { CANDIDATE RECRUITER }
+Enum job_status_enum { OPEN CLOSED DRAFT }
+Enum work_mode_enum { REMOTE HYBRID ON_SITE }
+Enum position_type_enum { INTERNSHIP FULL_TIME PART_TIME }
+Enum app_status_enum { PENDING REVIEWING INTERVIEW REJECTED ACCEPTED }
+Enum course_source_enum { RAPIDAPI LOCAL }
+
+Table users {
+  id char(36) [pk]
+  email varchar(255) [not null, unique]
+  password_hash varchar(255) [not null]
+  role role_enum [not null]
+  profile_picture_path varchar(500)
+  is_active boolean [not null, default: true]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table candidates {
+  user_id char(36) [pk, ref: > users.id]
+  first_name varchar(100) [not null]
+  last_name varchar(100) [not null]
+  city varchar(120)
+  professional_title varchar(160)
+  default_resume_id char(36) [ref: > resumes.id]
+}
+
+Table recruiters {
+  user_id char(36) [pk, ref: > users.id]
+  company_name varchar(180) [not null]
+  industry varchar(120)
+  company_description text
+}
+
+Table resumes {
+  id char(36) [pk]
+  candidate_id char(36) [not null, ref: > candidates.user_id]
+  file_path varchar(500) [not null]
+  file_name varchar(255) [not null]
+  extracted_text longtext
+  parsed_skills json
+  semantic_vector json
+  is_processed boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  uploaded_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    candidate_id [name: "idx_resumes_candidate_id"]
+  }
+}
+
+Table job_listings {
+  id char(36) [pk]
+  recruiter_id char(36) [not null, ref: > recruiters.user_id]
+  title varchar(180) [not null]
+  description longtext [not null]
+  location varchar(120)
+  work_mode work_mode_enum
+  position_type position_type_enum
+  required_skills json
+  semantic_vector json
+  deadline date
+  status job_status_enum [not null, default: "DRAFT"]
+  is_processed boolean [not null, default: false]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    recruiter_id [name: "idx_job_listings_recruiter_id"]
+    status [name: "idx_job_listings_status"]
+  }
+}
+
+Table applications {
+  id char(36) [pk]
+  candidate_id char(36) [not null, ref: > candidates.user_id]
+  resume_id char(36) [not null, ref: > resumes.id]
+  job_id char(36) [not null, ref: > job_listings.id]
+  status app_status_enum [not null, default: "PENDING"]
+  match_score_at_apply decimal(5,2)
+  application_date timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (candidate_id, job_id) [unique, name: "uq_applications_candidate_job"]
+    (resume_id, job_id) [unique, name: "uq_applications_resume_job"]
+    candidate_id [name: "idx_applications_candidate_id"]
+    job_id [name: "idx_applications_job_id"]
+    status [name: "idx_applications_status"]
+  }
+}
+
+Table skill_gaps {
+  id char(36) [pk]
+  application_id char(36) [not null, ref: > applications.id]
+  missing_skill_name varchar(160) [not null]
+
+  indexes {
+    application_id [name: "idx_skill_gaps_application_id"]
+  }
+}
+
+Table match_cache {
+  id char(36) [pk]
+  resume_id char(36) [not null, ref: > resumes.id]
+  job_id char(36) [not null, ref: > job_listings.id]
+  match_score decimal(5,2) [not null]
+  skill_gap_json json
+  calculated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (resume_id, job_id) [unique, name: "uq_match_cache_resume_job"]
+    job_id [name: "idx_match_cache_job_id"]
+  }
+}
+
+Table course_recommendations {
+  id char(36) [pk]
+  skill_name varchar(160) [not null, unique]
+  source course_source_enum [not null, default: "LOCAL"]
+  course_data json [not null]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table application_status_history {
+  id char(36) [pk]
+  application_id char(36) [not null, ref: > applications.id]
+  old_status app_status_enum
+  new_status app_status_enum [not null]
+  changed_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    application_id [name: "idx_status_history_application_id"]
+  }
+}

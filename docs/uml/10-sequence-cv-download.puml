@@ -1,0 +1,21 @@
+@startuml
+actor User
+participant "React UI" as UI
+participant "ResumeRoutes" as Routes
+database "resumes/applications/jobs" as DB
+collections "File system" as FS
+
+User -> UI : Open/download CV
+UI -> Routes : GET /api/resumes/{resume_id}/download
+Routes -> DB : Load resume
+alt user owns resume
+  Routes -> FS : Read PDF
+  Routes --> UI : FileResponse
+else recruiter owns job application
+  Routes -> DB : Verify recruiter access
+  Routes -> FS : Read PDF
+  Routes --> UI : FileResponse
+else forbidden
+  Routes --> UI : HTTP 403/404
+end
+@enduml

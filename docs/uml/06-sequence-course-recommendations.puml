@@ -1,0 +1,29 @@
+@startuml
+actor Candidate
+participant "React UI" as UI
+participant "CourseRoutes" as Routes
+participant "RecommendationService" as Service
+database "course_recommendations" as DB
+participant "RapidAPI" as API
+
+loop each skill gap
+  UI -> Routes : GET /api/skills/{skill}/courses
+  Routes -> Service : fetch_courses_for_skill(skill)
+  Service -> DB : SELECT by skill_name
+  alt cached RapidAPI or local fallback
+    DB --> Service : course_data
+  else RapidAPI configured
+    Service -> API : GET courses
+    alt success
+      API --> Service : payload
+      Service -> DB : UPSERT source=RAPIDAPI
+    else failure
+      Service -> Service : build fallback
+      Service -> DB : UPSERT source=LOCAL
+    end
+  end
+  Service --> Routes : courses
+  Routes --> UI : HTTP 200
+end
+UI --> Candidate : Show course cards
+@enduml

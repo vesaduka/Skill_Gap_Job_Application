@@ -1,0 +1,25 @@
+@startuml
+actor Candidate
+participant "React UI" as UI
+participant "ApplicationRoutes" as Routes
+participant "MatchingService" as Matching
+database "applications" as Apps
+database "resumes/job_listings" as DB
+database "skill_gaps" as Gaps
+
+Candidate -> UI : Click Apply
+UI -> Routes : POST /api/applications
+Routes -> DB : Validate active resume and open job
+Routes -> Apps : Check duplicate candidate/job
+alt duplicate
+  Routes --> UI : HTTP 409
+else new application
+  Routes -> Matching : get_match_score_and_gaps()
+  Matching --> Routes : score, gaps
+  Routes -> Apps : INSERT application\nmatch_score_at_apply
+  loop each gap
+    Routes -> Gaps : INSERT skill_gap
+  end
+  Routes --> UI : HTTP 201
+end
+@enduml

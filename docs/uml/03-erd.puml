@@ -1,0 +1,29 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity users
+entity candidates
+entity recruiters
+entity resumes
+entity job_listings
+entity applications
+entity skill_gaps
+entity match_cache
+entity course_recommendations
+entity application_status_history
+
+users ||--o| candidates
+users ||--o| recruiters
+candidates ||--o{ resumes
+candidates }o--o| resumes : default_resume
+recruiters ||--o{ job_listings
+candidates ||--o{ applications
+resumes ||--o{ applications
+job_listings ||--o{ applications
+applications ||--o{ skill_gaps
+applications ||--o{ application_status_history
+resumes ||--o{ match_cache
+job_listings ||--o{ match_cache
+course_recommendations .. skill_gaps : skill_name lookup
+@enduml

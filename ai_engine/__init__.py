@@ -1,0 +1,2 @@
+"""Isolated AI pipeline package."""
+

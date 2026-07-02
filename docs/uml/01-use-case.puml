@@ -1,0 +1,65 @@
+@startuml
+left to right direction
+actor Candidate
+actor Recruiter
+
+rectangle "SkillGap Jobs" {
+  usecase "Register / Sign in" as Auth
+  usecase "Reset password" as Reset
+  usecase "Update profile" as Profile
+  usecase "Upload profile picture" as Picture
+  usecase "Upload PDF CV" as UploadCV
+  usecase "Extract text, skills, vector" as ProcessCV
+  usecase "Delete / download CV" as ManageCV
+  usecase "Browse open jobs" as Browse
+  usecase "View job details" as JobDetail
+  usecase "Calculate Match Score" as Match
+  usecase "View Skill Gaps" as Gaps
+  usecase "View course recommendations" as Courses
+  usecase "Apply for job" as Apply
+  usecase "Track applications" as Track
+  usecase "Candidate dashboard" as CandidateDashboard
+
+  usecase "Create job listing" as CreateJob
+  usecase "Edit / close / delete job" as ManageJob
+  usecase "View owned jobs" as OwnedJobs
+  usecase "View ranked applicants" as Ranked
+  usecase "Open applicant CV" as ApplicantCV
+  usecase "Update application status" as Status
+  usecase "Recruiter dashboard" as RecruiterDashboard
+}
+
+Candidate --> Auth
+Candidate --> Reset
+Candidate --> Profile
+Candidate --> Picture
+Candidate --> UploadCV
+Candidate --> ManageCV
+Candidate --> Browse
+Candidate --> JobDetail
+Candidate --> Match
+Candidate --> Courses
+Candidate --> Apply
+Candidate --> Track
+Candidate --> CandidateDashboard
+
+Recruiter --> Auth
+Recruiter --> Reset
+Recruiter --> Profile
+Recruiter --> Picture
+Recruiter --> CreateJob
+Recruiter --> ManageJob
+Recruiter --> OwnedJobs
+Recruiter --> Ranked
+Recruiter --> ApplicantCV
+Recruiter --> Status
+Recruiter --> RecruiterDashboard
+
+UploadCV ..> ProcessCV : <<include>>
+JobDetail ..> Match : <<extend>>
+Match ..> Gaps : <<include>>
+Courses ..> Gaps : <<extend>>
+Apply ..> Match : <<include>>
+Ranked ..> Match : <<include>>
+ApplicantCV ..> ManageCV : <<include>>
+@enduml

@@ -1,0 +1,130 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty methods
+
+enum RoleEnum { CANDIDATE; RECRUITER }
+enum JobStatusEnum { OPEN; CLOSED; DRAFT }
+enum WorkModeEnum { REMOTE; HYBRID; ON_SITE }
+enum PositionTypeEnum { INTERNSHIP; FULL_TIME; PART_TIME }
+enum AppStatusEnum { PENDING; REVIEWING; INTERVIEW; REJECTED; ACCEPTED }
+enum CourseSourceEnum { RAPIDAPI; LOCAL }
+
+class User {
+  id: string
+  email: string
+  password_hash: string
+  role: RoleEnum
+  profile_picture_path: string?
+  is_active: bool
+}
+
+class Candidate {
+  user_id: string
+  first_name: string
+  last_name: string
+  city: string?
+  professional_title: string?
+  default_resume_id: string?
+}
+
+class Recruiter {
+  user_id: string
+  company_name: string
+  industry: string?
+  company_description: text?
+}
+
+class Resume {
+  id: string
+  candidate_id: string
+  file_path: string
+  file_name: string
+  extracted_text: text?
+  parsed_skills: JSON?
+  semantic_vector: JSON?
+  is_processed: bool
+  is_active: bool
+}
+
+class JobListing {
+  id: string
+  recruiter_id: string
+  title: string
+  description: text
+  location: string?
+  work_mode: WorkModeEnum?
+  position_type: PositionTypeEnum?
+  required_skills: JSON?
+  semantic_vector: JSON?
+  deadline: date?
+  status: JobStatusEnum
+}
+
+class Application {
+  id: string
+  candidate_id: string
+  resume_id: string
+  job_id: string
+  status: AppStatusEnum
+  match_score_at_apply: decimal?
+}
+
+class SkillGap {
+  id: string
+  application_id: string
+  missing_skill_name: string
+}
+
+class MatchCache {
+  id: string
+  resume_id: string
+  job_id: string
+  match_score: decimal
+  skill_gap_json: JSON?
+}
+
+class CourseRecommendation {
+  id: string
+  skill_name: string
+  source: CourseSourceEnum
+  course_data: JSON
+}
+
+class ApplicationStatusHistory {
+  id: string
+  application_id: string
+  old_status: AppStatusEnum?
+  new_status: AppStatusEnum
+}
+
+class AuthRoutes
+class ResumeRoutes
+class JobRoutes
+class ApplicationRoutes
+class CourseRoutes
+class AuthService
+class AiEngineService
+class MatchingService
+class RecommendationService
+
+User "1" -- "0..1" Candidate
+User "1" -- "0..1" Recruiter
+Candidate "1" -- "0..*" Resume
+Candidate "0..1" --> "0..1" Resume : default_resume
+Recruiter "1" -- "0..*" JobListing
+Candidate "1" -- "0..*" Application
+Resume "1" -- "0..*" Application
+JobListing "1" -- "0..*" Application
+Application "1" -- "0..*" SkillGap
+Application "1" -- "0..*" ApplicationStatusHistory
+Resume "1" -- "0..*" MatchCache
+JobListing "1" -- "0..*" MatchCache
+CourseRecommendation ..> SkillGap : skill_name lookup
+
+AuthRoutes ..> AuthService
+ResumeRoutes ..> AiEngineService
+JobRoutes ..> AiEngineService
+JobRoutes ..> MatchingService
+ApplicationRoutes ..> MatchingService
+CourseRoutes ..> RecommendationService
+@enduml
